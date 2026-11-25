@@ -24,6 +24,57 @@ If not, you can manually open [http://localhost:3000](http://localhost:3000).
 
 
 
+## Reverse proxy prefix
+
+This fork supports an optional build-time URL prefix. Root deployment remains
+the default:
+
+```bash
+npm ci
+ZUI_BASE_PATH=/zot/ npm run build
+```
+
+`ZUI_BASE_PATH` accepts an absolute path such as `/`, `/zot/`, or
+`/tools/registry/`. A trailing slash is added automatically. The prefix applies
+to static assets, page routing, API requests, and login/logout redirects.
+
+When embedding this build in zot, copy `build/` to zot's
+`pkg/extensions/build/` before compiling with the UI extensions. The reverse
+proxy must forward **all** requests below `/zot/` to zot and strip `/zot`:
+`/zot/home` becomes `/home`, `/zot/v2/` becomes `/v2/`, and
+`/zot/zot/auth/login` becomes `/zot/auth/login`. Forward query strings and
+request bodies unchanged; adjust upstream cookie paths and redirects to the
+public prefix if authentication is enabled.
+
+A prefixed build is intended to be accessed through that proxy. To access the
+UI directly on zot's port without a prefix, build with `ZUI_BASE_PATH=/`.
+Image pull commands intentionally keep the registry host without the UI prefix;
+container clients must use the registry's actual Distribution endpoint.
+
+This change adds URL prefix support. It does not change zot's authentication
+or automatically grant access to a parent application's session.
+The image detail query is compatible with zot v2.1.15: artifact types are read
+from manifests, since that version does not expose `ImageSummary.ArtifactType`.
+
+To embed the frontend in a local checkout of zot v2.1.15:
+
+```bash
+# In this repository:
+npm ci
+ZUI_BASE_PATH=/zot/ npm run build
+
+# In the zot v2.1.15 source directory, substitute the absolute ZUI build path:
+GOTOOLCHAIN=go1.25.7 make binary OS=linux ARCH=amd64 \
+  ZUI_BUILD_PATH=/absolute/path/to/zui/build \
+  RELEASE_TAG=v2.1.15-zui-prefix.1
+```
+
+The default zot build includes UI, search, mgmt, and userprefs along with its
+other extensions. Enable `extensions.ui.enable` and `extensions.search.enable`
+in zot's configuration; mgmt is automatically served by this version.
+Do not add `search.cve` unless a vulnerability scanner and its databases are
+explicitly needed.
+
 ## Available Scripts
 
 In the project directory, run:

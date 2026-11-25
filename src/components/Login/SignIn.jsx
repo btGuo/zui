@@ -205,7 +205,8 @@ export default function SignIn({ isLoggedIn, setIsLoggedIn, wrapperSetLoading = 
       headers: {
         Authorization: `Basic ${token}`
       },
-      withCredentials: host() !== window?.location?.origin
+      // Modified for btGuo/zui: a URL prefix does not make this cross-origin.
+      withCredentials: new URL(host()).origin !== window?.location?.origin
     };
     api
       .get(`${host()}${endpoints.status}`, abortController.signal, cfg)
@@ -253,8 +254,8 @@ export default function SignIn({ isLoggedIn, setIsLoggedIn, wrapperSetLoading = 
     event.preventDefault();
     window.location.replace(
       `${host()}${endpoints.openidAuth}?callback_ui=${encodeURIComponent(
-        window?.location?.origin
-      )}/home&provider=${provider}`
+        new URL('home', document.baseURI).href
+      )}&provider=${encodeURIComponent(provider)}`
     );
   };
 

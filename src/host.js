@@ -1,3 +1,6 @@
+// Modified for btGuo/zui: API requests follow the UI's reverse proxy prefix.
+import { basePath } from './basePath';
+
 const hostConfig = {
   auto: true,
   default: 'http://localhost:5000'
@@ -5,7 +8,7 @@ const hostConfig = {
 
 const host = (manualHost = null) => {
   if (hostConfig.auto) {
-    return window.location.origin;
+    return window.location.origin + basePath();
   } else if (manualHost) {
     return manualHost;
   }

@@ -3,6 +3,8 @@ import { isEmpty } from 'lodash';
 import { sortByCriteria } from 'utilities/sortCriteria';
 import { isAuthenticationEnabled, logoutUser } from 'utilities/authUtilities';
 import { host } from 'host';
+// Modified for btGuo/zui: auth checks use prefixed paths and compare origins.
+import { uiPath } from './basePath';
 
 axios.interceptors.request.use((config) => {
   if (config.url.includes(endpoints.authConfig) || !isAuthenticationEnabled()) {
@@ -19,8 +21,12 @@ axios.interceptors.response.use(
   },
   (error) => {
     if (error?.response?.status === 401) {
-      if (window.location.pathname.includes('/login')) return Promise.reject(error);
-      if (error.config?.url && new URL(error.config.url).pathname === endpoints.logout) return Promise.reject(error);
+      if (window.location.pathname.replace(/\/$/, '') === uiPath('/login')) return Promise.reject(error);
+      if (
+        error.config?.url &&
+        new URL(error.config.url, window.location.origin).pathname === new URL(`${host()}${endpoints.logout}`).pathname
+      )
+        return Promise.reject(error);
       return logoutUser().then(() => Promise.reject(error));
     }
   }
@@ -38,7 +44,7 @@ const api = {
     // withCredentials option must be enabled on cross-origin
     return {
       headers: genericHeaders,
-      withCredentials: host() !== window?.location?.origin && authConfig !== null
+      withCredentials: new URL(host()).origin !== window?.location?.origin && authConfig !== null
     };
   },
 
@@ -92,7 +98,7 @@ const endpoints = {
   detailedRepoInfo: (name) =>
     `/v2/_zot/ext/search?query={ExpandedRepoInfo(repo:"${name}"){Images {Digest Manifests {Digest Platform {Os Arch} Size} Vulnerabilities {MaxSeverity Count} Tag LastUpdated Vendor IsDeletable } Summary {Name LastUpdated Size Platforms {Os Arch} Vendors IsStarred IsBookmarked NewestImage {RepoName Digest IsSigned SignatureInfo { Tool IsTrusted Author } Vulnerabilities {MaxSeverity Count} Manifests {Digest} Tag Vendor Title Documentation DownloadCount Source Description Licenses}}}}`,
   detailedImageInfo: (name, tag) =>
-    `/v2/_zot/ext/search?query={Image(image: "${name}:${tag}"){RepoName Digest IsSigned SignatureInfo { Tool IsTrusted Author } Vulnerabilities {MaxSeverity Count}  Referrers {MediaType ArtifactType Size Digest Annotations{Key Value}} Tag TaggedTimestamp ArtifactType Manifests {ArtifactType Layers {Size Digest} History {Layer {Size Digest} HistoryDescription {CreatedBy EmptyLayer}} Digest ConfigDigest LastUpdated Size Platform {Os Arch} Referrers {MediaType ArtifactType Size Digest Annotations{Key Value}}} Vendor Licenses }}`,
+    `/v2/_zot/ext/search?query={Image(image: "${name}:${tag}"){RepoName Digest IsSigned SignatureInfo { Tool IsTrusted Author } Vulnerabilities {MaxSeverity Count}  Referrers {MediaType ArtifactType Size Digest Annotations{Key Value}} Tag TaggedTimestamp Manifests {ArtifactType Layers {Size Digest} History {Layer {Size Digest} HistoryDescription {CreatedBy EmptyLayer}} Digest ConfigDigest LastUpdated Size Platform {Os Arch} Referrers {MediaType ArtifactType Size Digest Annotations{Key Value}}} Vendor Licenses }}`,
   vulnerabilitiesForRepo: (
     name,
     { pageNumber = 1, pageSize = 15 },

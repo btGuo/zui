@@ -50,7 +50,8 @@ describe('api module', () => {
     const query = endpoints.detailedImageInfo('repo', 'tag');
 
     expect(query).toContain('Image(image: "repo:tag")');
-    expect(query).toContain('Tag TaggedTimestamp ArtifactType Manifests {ArtifactType Layers');
+    // zot v2.1.15 exposes ArtifactType on ManifestSummary, not ImageSummary.
+    expect(query).toContain('Tag TaggedTimestamp Manifests {ArtifactType Layers');
     expect(query).toContain('Layers {Size Digest}');
     expect(query).not.toContain('Layers {MediaType');
     expect(query).toContain('Referrers {MediaType ArtifactType Size Digest Annotations{Key Value}}');

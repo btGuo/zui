@@ -6,7 +6,14 @@ import { fileURLToPath } from 'url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// Modified for btGuo/zui: keep root builds compatible and allow a proxy prefix.
+const base = `${(process.env.ZUI_BASE_PATH || '/').replace(/\/$/, '')}/`;
+if (!/^\/(?:[a-zA-Z0-9._~-]+\/)*$/.test(base) || base.split('/').some((part) => part === '.' || part === '..')) {
+  throw new Error('ZUI_BASE_PATH must be an absolute URL path, for example / or /zot/');
+}
+
 export default defineConfig({
+  base,
   plugins: [
     react({
       include: '**/*.{jsx,js}'

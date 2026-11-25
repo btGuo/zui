@@ -1,6 +1,8 @@
 import { isNil } from 'lodash';
 import { host } from '../host';
 import { api, endpoints } from '../api';
+// Modified for btGuo/zui: logout returns to the UI under its URL prefix.
+import { uiPath } from '../basePath';
 
 const getCookie = (name) => document.cookie.match(new RegExp(`(^| )${name}=([^;]+)`))?.at(2);
 
@@ -35,7 +37,7 @@ const logoutUser = () => {
   const finishLogout = (endSessionUrl) => {
     deleteCookie('user');
     localStorage.clear();
-    window.location.replace(endSessionUrl || '/login');
+    window.location.replace(endSessionUrl || uiPath('/login'));
   };
 
   return api

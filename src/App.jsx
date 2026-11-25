@@ -12,13 +12,15 @@ import ExplorePage from 'pages/ExplorePage';
 import UserManagementPage from 'pages/UserManagementPage';
 
 import './App.css';
+// Modified for btGuo/zui: React Router handles the configured URL prefix.
+import { basePath } from './basePath';
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(isAuthenticated());
 
   return (
     <div className="App" data-testid="app-container">
-      <Router>
+      <Router basename={basePath() || '/'}>
         <Routes>
           <Route element={<AuthWrapper isLoggedIn={isLoggedIn} hasHeader redirect="/login" />}>
             <Route path="/" element={<Navigate to="/home" />} />
