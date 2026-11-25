@@ -1,5 +1,5 @@
 import { basePath, uiPath } from '../basePath';
-import { host, hostRoot } from '../host';
+import { host, hostRoot, setRegistryHost } from '../host';
 import { api, endpoints } from '../api';
 import { logoutUser } from '../utilities/authUtilities';
 import { dockerPull } from '../utilities/pullStrings';
@@ -16,6 +16,7 @@ describe('URL prefix', () => {
   afterEach(() => {
     base.remove();
     localStorage.clear();
+    setRegistryHost(null);
   });
 
   it.each(['/', '/zot/', '/tools/registry/'])('uses %s for UI and API URLs', (prefix) => {
@@ -35,6 +36,31 @@ describe('URL prefix', () => {
     expect(basePath()).toBe('');
     expect(uiPath('/home')).toBe('/home');
     expect(host()).toBe(window.location.origin);
+  });
+
+  it('uses an advertised registry host only for pull commands', () => {
+    base.setAttribute('href', '/zot/');
+    const response = {
+      config: { url: host() + endpoints.authConfig },
+      data: { registryHost: 'registry.example.com:5000' }
+    };
+    api.getAxiosInstance().interceptors.response.handlers[0].fulfilled(response);
+    expect(hostRoot()).toBe('registry.example.com:5000');
+    expect(dockerPull('repo:tag')).toBe('docker pull registry.example.com:5000/repo:tag');
+    expect(host()).toBe(`${window.location.origin}/zot`);
+  });
+
+  it.each(['https://registry.test', 'user:secret@registry.test', 'registry.test/zot', 'registry.test?x=1'])(
+    'ignores invalid registry host %s',
+    (value) => {
+      setRegistryHost(value);
+      expect(hostRoot()).toBe(window.location.host);
+    }
+  );
+
+  it.each(['registry.test:443', '[::1]:5000'])('keeps the advertised registry authority %s', (value) => {
+    setRegistryHost(value);
+    expect(hostRoot()).toBe(value);
   });
 
   it('keeps OIDC callbacks under the prefix', () => {

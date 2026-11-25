@@ -51,6 +51,12 @@ UI directly on zot's port without a prefix, build with `ZUI_BASE_PATH=/`.
 Image pull commands intentionally keep the registry host without the UI prefix;
 container clients must use the registry's actual Distribution endpoint.
 
+If the UI is hosted on a different origin from the Distribution endpoint,
+the proxy may add a public `registryHost` field to the management response
+(`/v2/_zot/ext/mgmt`), for example `"registryHost": "registry.example.com:5000"`.
+Pull commands use this hostname while browser API requests keep the UI origin
+and prefix. The value is validated and kept only in page memory.
+
 This change adds URL prefix support. It does not change zot's authentication
 or automatically grant access to a parent application's session.
 The image detail query is compatible with zot v2.1.15: artifact types are read
@@ -66,7 +72,7 @@ ZUI_BASE_PATH=/zot/ npm run build
 # In the zot v2.1.15 source directory, substitute the absolute ZUI build path:
 GOTOOLCHAIN=go1.25.7 make binary OS=linux ARCH=amd64 \
   ZUI_BUILD_PATH=/absolute/path/to/zui/build \
-  RELEASE_TAG=v2.1.15-zui-prefix.1
+  RELEASE_TAG=v2.1.15-zui-prefix.2
 ```
 
 The default zot build includes UI, search, mgmt, and userprefs along with its
