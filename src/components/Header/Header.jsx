@@ -3,6 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router';
 
 import { isAuthenticated, isAuthenticationEnabled, logoutUser } from '../../utilities/authUtilities';
+import { isPlatformAuth } from '../../host';
 
 // components
 import { AppBar, Toolbar, Grid, Button } from '@mui/material';
@@ -130,6 +131,7 @@ function Header({ setSearchCurrentValue = () => {} }) {
   const show = setNavShow();
   const classes = useStyles();
   const path = useLocation().pathname;
+  const authenticationEnabled = isAuthenticationEnabled() || isPlatformAuth();
 
   const handleSignInClick = () => {
     logoutUser();
@@ -173,12 +175,12 @@ function Header({ setSearchCurrentValue = () => {} }) {
                 <img alt="github repository" src={githubLogo} className={classes.logo} />
               </a>
             </Grid>
-            {isAuthenticated() && isAuthenticationEnabled() && (
+            {isAuthenticated() && authenticationEnabled && (
               <Grid item>
                 <UserAccountMenu />
               </Grid>
             )}
-            {!isAuthenticated() && isAuthenticationEnabled() && (
+            {!isAuthenticated() && authenticationEnabled && (
               <Grid item>
                 <Button className={classes.signInBtn} onClick={handleSignInClick}>
                   Sign in

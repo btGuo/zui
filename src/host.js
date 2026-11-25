@@ -9,6 +9,12 @@ const hostConfig = {
 // A trusted proxy can advertise the registry origin separately from its UI.
 // Keep this public hostname in page memory; API requests still use the UI host.
 let registryHost = null;
+let platformAuth = false;
+const setPlatformAuth = (value) => {
+  platformAuth = value === true;
+};
+const isPlatformAuth = () => platformAuth;
+
 const setRegistryHost = (value) => {
   registryHost = null;
   if (typeof value !== 'string' || !/^(?:[a-z0-9.-]+|\[[0-9a-f:]+\])(?::[0-9]+)?$/i.test(value)) return;
@@ -39,4 +45,4 @@ const hostRoot = () => {
   return hostConfig.default.replace(/^https?:\/\//, '');
 };
 
-export { host, hostRoot, setRegistryHost };
+export { host, hostRoot, setRegistryHost, setPlatformAuth, isPlatformAuth };

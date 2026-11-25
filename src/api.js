@@ -2,7 +2,7 @@ import axios from 'axios';
 import { isEmpty } from 'lodash';
 import { sortByCriteria } from 'utilities/sortCriteria';
 import { isAuthenticationEnabled, logoutUser } from 'utilities/authUtilities';
-import { host, setRegistryHost } from 'host';
+import { host, setRegistryHost, setPlatformAuth } from 'host';
 // Modified for btGuo/zui: auth checks use prefixed paths and compare origins.
 import { uiPath } from './basePath';
 
@@ -23,6 +23,7 @@ axios.interceptors.response.use(
         new URL(`${host()}${endpoints.authConfig}`).pathname
     ) {
       setRegistryHost(response.data?.registryHost);
+      setPlatformAuth(response.data?.platformAuth);
     }
     return response;
   },

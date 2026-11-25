@@ -1,5 +1,5 @@
 import { basePath, uiPath } from '../basePath';
-import { host, hostRoot, setRegistryHost } from '../host';
+import { host, hostRoot, setRegistryHost, setPlatformAuth, isPlatformAuth } from '../host';
 import { api, endpoints } from '../api';
 import { logoutUser } from '../utilities/authUtilities';
 import { dockerPull } from '../utilities/pullStrings';
@@ -17,6 +17,7 @@ describe('URL prefix', () => {
     base.remove();
     localStorage.clear();
     setRegistryHost(null);
+    setPlatformAuth(false);
   });
 
   it.each(['/', '/zot/', '/tools/registry/'])('uses %s for UI and API URLs', (prefix) => {
@@ -48,6 +49,16 @@ describe('URL prefix', () => {
     expect(hostRoot()).toBe('registry.example.com:5000');
     expect(dockerPull('repo:tag')).toBe('docker pull registry.example.com:5000/repo:tag');
     expect(host()).toBe(`${window.location.origin}/zot`);
+  });
+
+  it('shows platform account controls only when advertised by management', () => {
+    const interceptor = api.getAxiosInstance().interceptors.response.handlers[0].fulfilled;
+    interceptor({ config: { url: host() + endpoints.authConfig }, data: { platformAuth: true } });
+    expect(isPlatformAuth()).toBe(true);
+    interceptor({ config: { url: host() + endpoints.authConfig }, data: {} });
+    expect(isPlatformAuth()).toBe(false);
+    setPlatformAuth('true');
+    expect(isPlatformAuth()).toBe(false);
   });
 
   it.each(['https://registry.test', 'user:secret@registry.test', 'registry.test/zot', 'registry.test?x=1'])(
